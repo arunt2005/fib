@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fill in the Blanks</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap');
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    background: linear-gradient(to bottom, #a1c4fd, #c2e9fb);
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+.container {
+    width: 95%;
+    max-width: 720px;
+    background: #ffffffee;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    padding: 25px;
+}
+
+/* Date Time */
+#dateTime {
+    text-align: right;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    padding: 6px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    float: right;
+    margin-bottom: 10px;
+}
+
+h1 {
+    text-align: center;
+    margin: 15px 0;
+}
+
+/* Progress */
+.progress-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.progress-bar {
+    flex: 1;
+    height: 12px;
+    background: #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: #6a11cb;
+    width: 0%;
+}
+#progressText {
+    margin-left: 10px;
+    font-weight: bold;
+}
+
+/* Question Nav */
+.question-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+.question-nav button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: #ddd;
+    font-weight: bold;
+}
+.question-nav button.active {
+    background: #6a11cb;
+    color: white;
+}
+
+/* Question */
+.question-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    margin-bottom: 20px;
+}
+
+.question-text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    line-height: 2.2em;
+    font-size: 1.05em;
+}
+
+input.blank {
+    min-width: 90px;
+    padding: 6px 8px;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    text-align: center;
+    background: #f0f0f0;
+}
+
+input.blank.filled {
+    background: #dbe8ff;
+}
+
+/* Nav buttons */
+.navigation-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+.navigation-buttons button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #6a11cb;
+    color: white;
+}
+
+/* Submit & Reset */
+#submitBtn, #resetBtn {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 8px;
+    color: white;
+}
+#submitBtn { background: #28a745; margin-bottom: 10px; }
+#resetBtn { background: #dc3545; }
+
+/* Popup */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.result-popup {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 520px;
+    text-align: center;
+}
+
+.result-popup h2 {
+    font-size: 2em;
+    margin-bottom: 10px;
+}
+
+#viewResult {
+    color: #6a11cb;
+    cursor: pointer;
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+.all-results {
+    display: none;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+
+@media (max-width: 600px) {
+    input.blank { min-width: 70px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div id="dateTime"></div>
+    <h1>Fill in the Blanks</h1>
+
+    <div class="progress-container">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <span id="progressText"></span>
+    </div>
+
+    <div class="question-nav" id="questionNav"></div>
+
+    <div class="question-card">
+        <h2 id="questionNumber"></h2>
+        <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="navigation-buttons">
+        <button id="prevBtn">Previous</button>
+        <button id="nextBtn">Next</button>
+    </div>
+
+    <button id="submitBtn">Submit</button>
+    <button id="resetBtn">Reset</button>
+</div>
+
+<!-- Result Popup -->
+<div class="overlay" id="overlay">
+    <div class="result-popup">
+        <h2 id="scoreText"></h2>
+        <div id="viewResult">View Result</div>
+        <div class="all-results" id="allResults"></div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    { text: "The ___ rises in the ___ every morning.", answers: ["sun", "east"] },
+    { text: "Water freezes at ___ degrees ___.", answers: ["0", "Celsius"] },
+    { text: "The capital of France is ___.", answers: ["Paris"] }
+];
+
+let currentQuestion = 0;
+const userAnswers = Array(questions.length).fill([]);
+
+const questionText = document.getElementById("questionText");
+const questionNumber = document.getElementById("questionNumber");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+const questionNav = document.getElementById("questionNav");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function renderQuestion() {
+    const q = questions[currentQuestion];
+    questionNumber.textContent = `Question ${currentQuestion + 1}`;
+
+    let idx = 0;
+    questionText.innerHTML = q.text.replace(/___/g, () => {
+        return `<input class="blank ${userAnswers[currentQuestion][idx] ? 'filled':''}" 
+                data-i="${idx}" value="${userAnswers[currentQuestion][idx++] || ''}">`;
+    });
+
+    document.querySelectorAll(".blank").forEach(inp => {
+        inp.oninput = () => {
+            userAnswers[currentQuestion][inp.dataset.i] = inp.value.trim();
+            inp.classList.toggle("filled", inp.value.trim() !== "");
+        };
+    });
+
+    prevBtn.style.display = currentQuestion === 0 ? "none" : "inline-block";
+
+    if (currentQuestion === questions.length - 1) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = "Finish";
+        nextBtn.title = "This is the last question";
+        nextBtn.style.opacity = "0.5";
+    } else {
+        nextBtn.disabled = false;
+        nextBtn.textContent = "Next";
+        nextBtn.title = "";
+        nextBtn.style.opacity = "1";
+    }
+
+    progressFill.style.width = ((currentQuestion + 1) / questions.length) * 100 + "%";
+    progressText.textContent = `${currentQuestion + 1}/${questions.length}`;
+
+    renderNav();
+}
+
+function renderNav() {
+    questionNav.innerHTML = "";
+    questions.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.textContent = i + 1;
+        if (i === currentQuestion) b.classList.add("active");
+        b.onclick = () => { currentQuestion = i; renderQuestion(); };
+        questionNav.appendChild(b);
+    });
+}
+
+prevBtn.onclick = () => { if (currentQuestion > 0) { currentQuestion--; renderQuestion(); }};
+nextBtn.onclick = () => { if (currentQuestion < questions.length - 1) { currentQuestion++; renderQuestion(); }};
+
+document.getElementById("resetBtn").onclick = () => location.reload();
+
+/* SUBMIT FIX */
+document.getElementById("submitBtn").onclick = () => {
+    let score = 0;
+    let resultHTML = "";
+
+    questions.forEach((q, i) => {
+        resultHTML += `<p><strong>Q${i+1}:</strong> `;
+        q.answers.forEach((ans, j) => {
+            const ua = userAnswers[i][j] || "";
+            if (ua.toLowerCase() === ans.toLowerCase()) {
+                score++;
+                resultHTML += `<span class="correct">${ua} ✓</span> `;
+            } else {
+                resultHTML += `<span class="wrong">${ua || "—"} ✗</span> (Correct: ${ans}) `;
+            }
+        });
+        resultHTML += "</p>";
+    });
+
+    document.getElementById("scoreText").textContent =
+        `Score: ${score} / ${questions.flatMap(q=>q.answers).length}`;
+
+    document.getElementById("allResults").innerHTML = resultHTML;
+    document.getElementById("overlay").style.display = "flex";
+};
+
+document.getElementById("viewResult").onclick = () => {
+    document.getElementById("allResults").style.display = "block";
+};
+
+/* Date Time */
+function updateTime() {
+    const d = new Date();
+    const day = String(d.getDate()).padStart(2, '0');
+    const months = ["January","February","March","April","May","June",
+        "July","August","September","October","November","December"];
+    const month = months[d.getMonth()];
+    const year = d.getFullYear();
+    let h = d.getHours();
+    const ampm = h >= 12 ? "AM" : "PM";
+    h = h % 12 || 12;
+    document.getElementById("dateTime").textContent =
+        `${day}-${month}-${year}  ${String(h).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')} ${ampm}`;
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+renderQuestion();
+</script>
+</body>
+</html>
